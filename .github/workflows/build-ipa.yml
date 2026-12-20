@@ -1,3 +1,4 @@
+
 name: Build SHUAIB CITY IPA
 
 on:
@@ -30,10 +31,16 @@ jobs:
             -derivedDataPath build \
             CODE_SIGNING_ALLOWED=NO
 
-      - name: Package IPA
+      - name: Find app and package IPA
         run: |
+          APP_PATH=$(find build -name "SHUAIBCITY.app" -type d | head -n 1)
+          if [ -z "$APP_PATH" ]; then
+            echo "ERROR: SHUAIBCITY.app was not generated"
+            find build -maxdepth 6 -type d
+            exit 1
+          fi
           mkdir -p Payload
-          cp -R build/Build/Products/Release-iphoneos/SHUAIBCITY.app Payload/
+          cp -R "$APP_PATH" Payload/
           /usr/bin/zip -r SHUAIB-CITY.ipa Payload
 
       - name: Upload IPA
