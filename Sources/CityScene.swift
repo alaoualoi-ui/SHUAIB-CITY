@@ -1,3 +1,4 @@
+
 import SceneKit
 import UIKit
 
@@ -5,7 +6,6 @@ final class CityScene {
 
     static func create() -> SCNScene {
         let scene = SCNScene()
-
         scene.background.contents = UIColor(
             red: 0.025, green: 0.045, blue: 0.09, alpha: 1
         )
@@ -18,7 +18,6 @@ final class CityScene {
         ground.firstMaterial?.diffuse.contents = UIColor(
             red: 0.19, green: 0.21, blue: 0.22, alpha: 1
         )
-
         let groundNode = SCNNode(geometry: ground)
         groundNode.position.y = -0.2
         scene.rootNode.addChildNode(groundNode)
@@ -31,7 +30,6 @@ final class CityScene {
         road.firstMaterial?.diffuse.contents = UIColor(
             red: 0.09, green: 0.10, blue: 0.12, alpha: 1
         )
-
         let roadNode = SCNNode(geometry: road)
         roadNode.position.y = 0
         scene.rootNode.addChildNode(roadNode)
@@ -45,7 +43,6 @@ final class CityScene {
             sidewalk.firstMaterial?.diffuse.contents = UIColor(
                 red: 0.38, green: 0.39, blue: 0.40, alpha: 1
             )
-
             let node = SCNNode(geometry: sidewalk)
             node.position = SCNVector3(side * 14, 0.03, 0)
             scene.rootNode.addChildNode(node)
@@ -58,7 +55,6 @@ final class CityScene {
                 chamferRadius: 0
             )
             line.firstMaterial?.diffuse.contents = UIColor.white
-
             let node = SCNNode(geometry: line)
             node.position = SCNVector3(0, 0.09, Float(i * 12 - 125))
             scene.rootNode.addChildNode(node)
@@ -76,7 +72,6 @@ final class CityScene {
                     length: 14,
                     chamferRadius: 0.25
                 )
-
                 building.firstMaterial?.diffuse.contents = UIColor(
                     red: 0.30, green: 0.33, blue: 0.38, alpha: 1
                 )
@@ -88,7 +83,6 @@ final class CityScene {
                     Float(row * 21 - 120)
                 )
                 scene.rootNode.addChildNode(node)
-
                 addWindows(to: node, height: Float(height))
             }
         }
@@ -101,9 +95,7 @@ final class CityScene {
 
                 let poleNode = SCNNode(geometry: pole)
                 poleNode.position = SCNVector3(
-                    side * 17,
-                    3,
-                    Float(i * 20 - 110)
+                    side * 17, 3, Float(i * 20 - 110)
                 )
                 scene.rootNode.addChildNode(poleNode)
 
@@ -129,7 +121,7 @@ final class CityScene {
         player.position = SCNVector3(0, 0, 0)
         scene.rootNode.addChildNode(player)
 
-        // المشاة على الأرصفة
+        // المشاة: أول شخصية تحاول استخدام نموذج USDZ
         for i in 0..<14 {
             let side: Float = i % 2 == 0 ? -1 : 1
             let colors: [UIColor] = [
@@ -137,14 +129,21 @@ final class CityScene {
                 .systemPurple, .systemTeal, .brown
             ]
 
-            let person = makePerson(
-                name: "pedestrian_\(i)",
-                shirt: colors[i % colors.count],
-                pants: .darkGray,
-                skin: UIColor(
-                    red: 0.75, green: 0.54, blue: 0.40, alpha: 1
+            let person: SCNNode
+            if i == 0, let realPerson = makeRealPedestrian(
+                name: "pedestrian_\(i)"
+            ) {
+                person = realPerson
+            } else {
+                person = makePerson(
+                    name: "pedestrian_\(i)",
+                    shirt: colors[i % colors.count],
+                    pants: .darkGray,
+                    skin: UIColor(
+                        red: 0.75, green: 0.54, blue: 0.40, alpha: 1
+                    )
                 )
-            )
+            }
 
             let z = Float((i / 2) * 17 - 105)
             person.position = SCNVector3(side * 13, 0, z)
@@ -157,14 +156,12 @@ final class CityScene {
                 SCNAction.move(to: destination1, duration: 5),
                 SCNAction.move(to: destination2, duration: 5)
             ])
-
             person.runAction(SCNAction.repeatForever(walk))
         }
 
-        // الشرطة بدوريات مشياً
+        // الشرطة
         for i in 0..<4 {
             let side: Float = i % 2 == 0 ? -1 : 1
-
             let officer = makePerson(
                 name: "police_\(i)",
                 shirt: UIColor(
@@ -178,10 +175,9 @@ final class CityScene {
                 )
             )
 
-            officer.position = SCNVector3(side * 14, 0, Float(i * 28 - 45))
-            scene.rootNode.addChildNode(officer)
-
             let startZ = Float(i * 28 - 45)
+            officer.position = SCNVector3(side * 14, 0, startZ)
+            scene.rootNode.addChildNode(officer)
 
             let patrol = SCNAction.sequence([
                 SCNAction.move(
@@ -193,11 +189,10 @@ final class CityScene {
                     duration: 7
                 )
             ])
-
             officer.runAction(SCNAction.repeatForever(patrol))
         }
 
-        // الحراس قرب المباني
+        // الحراس
         for i in 0..<6 {
             let guardPerson = makePerson(
                 name: "guard_\(i)",
@@ -212,44 +207,33 @@ final class CityScene {
 
             let side: Float = i % 2 == 0 ? -1 : 1
             guardPerson.position = SCNVector3(
-                side * 21,
-                0,
-                Float(i * 30 - 80)
+                side * 21, 0, Float(i * 30 - 80)
             )
-
             scene.rootNode.addChildNode(guardPerson)
 
             let lookAround = SCNAction.sequence([
-                SCNAction.rotateTo(
-                    x: 0, y: 0.6, z: 0, duration: 2
-                ),
-                SCNAction.rotateTo(
-                    x: 0, y: -0.6, z: 0, duration: 2
-                )
+                SCNAction.rotateTo(x: 0, y: 0.6, z: 0, duration: 2),
+                SCNAction.rotateTo(x: 0, y: -0.6, z: 0, duration: 2)
             ])
-
             guardPerson.runAction(
                 SCNAction.repeatForever(lookAround)
             )
         }
 
-        // إضاءة عامة
+        // الإضاءة
         let ambient = SCNLight()
         ambient.type = .ambient
         ambient.intensity = 450
         ambient.color = UIColor(
             red: 0.65, green: 0.72, blue: 1, alpha: 1
         )
-
         let ambientNode = SCNNode()
         ambientNode.light = ambient
         scene.rootNode.addChildNode(ambientNode)
 
-        // ضوء الشمس
         let sun = SCNLight()
         sun.type = .directional
         sun.intensity = 700
-
         let sunNode = SCNNode()
         sunNode.light = sun
         sunNode.eulerAngles = SCNVector3(-0.8, 0.4, 0)
@@ -270,58 +254,74 @@ final class CityScene {
         return scene
     }
 
-    // إنشاء شخصية ثلاثية الأبعاد
+    // تحميل نموذج الشخصية الحقيقي USDZ
+    static func makeRealPedestrian(name: String) -> SCNNode? {
+        guard let url = Bundle.main.url(
+            forResource: "riley-3d-person-woman-standing",
+            withExtension: "usdz"
+        ),
+        let modelScene = try? SCNScene(url: url, options: nil) else {
+            return nil
+        }
+
+        let model = modelScene.rootNode.clone()
+        model.name = name
+
+        let bounds = model.boundingBox
+        let modelHeight = bounds.max.y - bounds.min.y
+
+        guard modelHeight > 0.001 else {
+            return nil
+        }
+
+        let scale = 1.7 / modelHeight
+        model.scale = SCNVector3(scale, scale, scale)
+        model.position.y = -bounds.min.y * scale
+
+        return model
+    }
+
+    // إنشاء شخصية احتياطية
     static func makePerson(
         name: String,
         shirt: UIColor,
         pants: UIColor,
         skin: UIColor
     ) -> SCNNode {
-
         let person = SCNNode()
         person.name = name
 
-        // الجسم
         let body = SCNCapsule(capRadius: 0.36, height: 1.35)
         body.firstMaterial?.diffuse.contents = shirt
-
         let bodyNode = SCNNode(geometry: body)
         bodyNode.position.y = 1.15
         person.addChildNode(bodyNode)
 
-        // الرأس
         let head = SCNSphere(radius: 0.29)
         head.firstMaterial?.diffuse.contents = skin
-
         let headNode = SCNNode(geometry: head)
         headNode.position.y = 2.05
         person.addChildNode(headNode)
 
-        // العينان
         for x: Float in [-0.10, 0.10] {
             let eye = SCNSphere(radius: 0.035)
             eye.firstMaterial?.diffuse.contents = UIColor.black
-
             let eyeNode = SCNNode(geometry: eye)
             eyeNode.position = SCNVector3(x, 2.08, -0.27)
             person.addChildNode(eyeNode)
         }
 
-        // الساقان
         for x: Float in [-0.19, 0.19] {
             let leg = SCNCylinder(radius: 0.13, height: 0.8)
             leg.firstMaterial?.diffuse.contents = pants
-
             let legNode = SCNNode(geometry: leg)
             legNode.position = SCNVector3(x, 0.4, 0)
             person.addChildNode(legNode)
         }
 
-        // الذراعان
         for x: Float in [-0.43, 0.43] {
             let arm = SCNCylinder(radius: 0.105, height: 0.82)
             arm.firstMaterial?.diffuse.contents = shirt
-
             let armNode = SCNNode(geometry: arm)
             armNode.position = SCNVector3(x, 1.18, 0)
             armNode.eulerAngles.z = x > 0 ? -0.12 : 0.12
@@ -347,7 +347,6 @@ final class CityScene {
                     length: 0.12,
                     chamferRadius: 0.03
                 )
-
                 window.firstMaterial?.diffuse.contents = windowMaterial
                 window.firstMaterial?.emission.contents = UIColor(
                     white: 0.12, alpha: 1
@@ -359,7 +358,6 @@ final class CityScene {
                     Float(level) * 3.5 - height / 2 + 3,
                     -7.08
                 )
-
                 building.addChildNode(node)
             }
         }
