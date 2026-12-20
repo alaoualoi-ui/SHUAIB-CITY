@@ -8,39 +8,27 @@ final class CityScene {
         let scene = SCNScene()
 
         scene.background.contents = UIColor(
-            red: 0.025,
-            green: 0.045,
-            blue: 0.09,
-            alpha: 1
+            red: 0.025, green: 0.045, blue: 0.09, alpha: 1
         )
 
         // أرض المدينة
         let ground = SCNBox(
-            width: 250,
-            height: 0.3,
-            length: 250,
+            width: 250, height: 0.3, length: 250,
             chamferRadius: 0
         )
-
         ground.firstMaterial?.diffuse.contents = UIColor(
-            red: 0.20,
-            green: 0.22,
-            blue: 0.23,
-            alpha: 1
+            red: 0.20, green: 0.22, blue: 0.23, alpha: 1
         )
 
         let groundNode = SCNNode(geometry: ground)
         groundNode.position.y = -0.2
         scene.rootNode.addChildNode(groundNode)
 
-        // الطريق الرئيسي
+        // الطريق
         let road = SCNBox(
-            width: 20,
-            height: 0.12,
-            length: 250,
+            width: 20, height: 0.12, length: 250,
             chamferRadius: 0
         )
-
         road.firstMaterial?.diffuse.contents = UIColor.darkGray
 
         let roadNode = SCNNode(geometry: road)
@@ -50,28 +38,19 @@ final class CityScene {
         // خطوط الطريق
         for i in 0..<20 {
             let line = SCNBox(
-                width: 0.25,
-                height: 0.14,
-                length: 5,
+                width: 0.25, height: 0.14, length: 5,
                 chamferRadius: 0
             )
-
             line.firstMaterial?.diffuse.contents = UIColor.white
 
             let node = SCNNode(geometry: line)
-            node.position = SCNVector3(
-                0,
-                0.09,
-                Float(i * 12 - 110)
-            )
-
+            node.position = SCNVector3(0, 0.09, Float(i * 12 - 110))
             scene.rootNode.addChildNode(node)
         }
 
         // المباني
         for row in 0..<10 {
             for side in [-1.0, 1.0] {
-
                 let width = CGFloat(12 + (row % 3) * 3)
                 let height = CGFloat(14 + (row % 4) * 6)
 
@@ -82,54 +61,34 @@ final class CityScene {
                     chamferRadius: 0.3
                 )
 
-                building.firstMaterial?.diffuse.contents =
-                    UIColor(
-                        red: 0.28,
-                        green: 0.32,
-                        blue: 0.38,
-                        alpha: 1
-                    )
+                building.firstMaterial?.diffuse.contents = UIColor(
+                    red: 0.28, green: 0.32, blue: 0.38, alpha: 1
+                )
 
                 let node = SCNNode(geometry: building)
-
                 node.position = SCNVector3(
                     Float(side * 25),
                     Float(height / 2),
                     Float(row * 23 - 110)
                 )
-
                 scene.rootNode.addChildNode(node)
             }
         }
 
-        // شخصية اللاعب
+        // اللاعب
         let player = SCNNode()
         player.name = "player"
 
-        // الجسم
-        let body = SCNCapsule(
-            capRadius: 0.38,
-            height: 1.45
-        )
-
-        body.firstMaterial?.diffuse.contents = UIColor(
-            red: 0.08,
-            green: 0.25,
-            blue: 0.85,
-            alpha: 1
-        )
+        let body = SCNCapsule(capRadius: 0.38, height: 1.45)
+        body.firstMaterial?.diffuse.contents = UIColor.blue
 
         let bodyNode = SCNNode(geometry: body)
         bodyNode.position.y = 1.05
         player.addChildNode(bodyNode)
 
-        // الرأس
         let head = SCNSphere(radius: 0.30)
         head.firstMaterial?.diffuse.contents = UIColor(
-            red: 0.85,
-            green: 0.65,
-            blue: 0.48,
-            alpha: 1
+            red: 0.85, green: 0.65, blue: 0.48, alpha: 1
         )
 
         let headNode = SCNNode(geometry: head)
@@ -138,37 +97,23 @@ final class CityScene {
 
         // الساقان
         for x: Float in [-0.20, 0.20] {
-            let leg = SCNCylinder(
-                radius: 0.13,
-                height: 0.75
-            )
-
+            let leg = SCNCylinder(radius: 0.13, height: 0.75)
             leg.firstMaterial?.diffuse.contents = UIColor.black
 
-            let legNode = SCNNode(geometry: leg)
-            legNode.position = SCNVector3(x, 0.38, 0)
-            player.addChildNode(legNode)
+            let node = SCNNode(geometry: leg)
+            node.position = SCNVector3(x, 0.38, 0)
+            player.addChildNode(node)
         }
 
         // الذراعان
         for x: Float in [-0.48, 0.48] {
-            let arm = SCNCylinder(
-                radius: 0.11,
-                height: 0.85
-            )
+            let arm = SCNCylinder(radius: 0.11, height: 0.85)
+            arm.firstMaterial?.diffuse.contents = UIColor.blue
 
-            arm.firstMaterial?.diffuse.contents = UIColor(
-                red: 0.08,
-                green: 0.25,
-                blue: 0.85,
-                alpha: 1
-            )
-
-            let armNode = SCNNode(geometry: arm)
-            armNode.position = SCNVector3(x, 1.1, 0)
-            armNode.eulerAngles.z = x > 0 ? -0.15 : 0.15
-
-            player.addChildNode(armNode)
+            let node = SCNNode(geometry: arm)
+            node.position = SCNVector3(x, 1.1, 0)
+            node.eulerAngles.z = x > 0 ? -0.15 : 0.15
+            player.addChildNode(node)
         }
 
         scene.rootNode.addChildNode(player)
@@ -184,7 +129,6 @@ final class CityScene {
         cameraNode.eulerAngles.x = -0.30
 
         player.addChildNode(cameraNode)
-        scene.pointOfView = cameraNode
 
         // إضاءة
         let light = SCNLight()
@@ -194,7 +138,6 @@ final class CityScene {
         let lightNode = SCNNode()
         lightNode.light = light
         lightNode.position = SCNVector3(0, 35, 10)
-
         scene.rootNode.addChildNode(lightNode)
 
         return scene
