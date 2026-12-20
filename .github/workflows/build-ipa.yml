@@ -7,6 +7,9 @@ on:
     branches:
       - main
 
+permissions:
+  contents: read
+
 jobs:
   build:
     runs-on: macos-15
@@ -14,6 +17,17 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+
+      - name: Download 3D character
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p Models
+          gh release download v1.0.0 \
+            --repo alaoualoi-ui/SHUAIB-CITY \
+            --pattern "riley-3d-person-woman-standing.usdz" \
+            --dir Models
+          ls -lh Models
 
       - name: Install XcodeGen
         run: brew install xcodegen
