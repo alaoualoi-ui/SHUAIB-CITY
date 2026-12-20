@@ -11,6 +11,9 @@ targets:
     platform: iOS
     sources:
       - Sources
+      - path: Models/riley-3d-person-woman-standing.usdz
+        buildPhase: resources
+        type: file
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.shuaib.city
