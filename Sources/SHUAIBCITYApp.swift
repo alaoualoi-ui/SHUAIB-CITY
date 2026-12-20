@@ -39,9 +39,7 @@ struct GameView: View {
 
                 HStack {
                     Joystick(movement: $movement)
-
                     Spacer()
-
                     Text("RUN")
                         .font(.system(size: 15, weight: .bold))
                         .foregroundColor(.white)
@@ -66,10 +64,12 @@ struct Joystick: View {
             Circle()
                 .fill(Color.black.opacity(0.45))
                 .frame(width: 125, height: 125)
-                .overlay(Circle().stroke(Color.white.opacity(0.5), lineWidth: 2))
+                .overlay(
+                    Circle().stroke(Color.white.opacity(0.5), lineWidth: 2)
+                )
 
             Circle()
-                .fill(Color.blue.opacity(0.9))
+                .fill(Color.blue)
                 .frame(width: 55, height: 55)
                 .offset(offset)
         }
@@ -116,8 +116,13 @@ struct CityGameView: UIViewRepresentable {
         view.isPlaying = true
         view.antialiasingMode = .multisampling4X
         view.allowsCameraControl = false
-        view.delegate = context.coordinator
 
+        view.pointOfView = scene.rootNode.childNode(
+            withName: "followCamera",
+            recursively: true
+        )
+
+        view.delegate = context.coordinator
         context.coordinator.scene = scene
 
         return view
@@ -145,9 +150,9 @@ struct CityGameView: UIViewRepresentable {
             let delta = lastTime == 0 ? 0 : min(time - lastTime, 0.05)
             lastTime = time
 
-            let speed: Float = 9
             let dx = Float(movement.width)
             let dz = Float(movement.height)
+            let speed: Float = 9
 
             player.position.x += dx * speed * Float(delta)
             player.position.z += dz * speed * Float(delta)
